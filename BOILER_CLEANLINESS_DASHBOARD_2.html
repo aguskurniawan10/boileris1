@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boiler Cleanliness — PLTU Pelabuhan Ratu</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#f0f2f5;color:#0a1628;min-height:100vh;padding-bottom:48px}
+.mast{background:#001f3f;padding:12px 32px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0077cc}
+.mast-title{color:#fff;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
+.mast-sub{color:#7aafd4;font-size:10px;font-family:'DM Mono',monospace;margin-top:2px}
+.mast-r{display:flex;gap:8px}
+.stamp{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#7aafd4;padding:3px 10px;font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.06em}
+.stamp.live{border-color:#0077cc;color:#67b8f0}
+.exec{background:#fff;border-bottom:1px solid #e2e8f0;display:flex;overflow-x:auto;padding:0 32px}
+.ei{display:flex;flex-direction:column;padding:10px 28px 10px 0;margin-right:28px;border-right:1px solid #e2e8f0;min-width:110px;flex-shrink:0}
+.ei:last-child{border-right:none}
+.el{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#94a3b8;font-weight:500;margin-bottom:4px}
+.ev{font-size:18px;font-weight:500;color:#0a1628;font-family:'DM Mono',monospace;line-height:1}
+.ev.warn{color:#b45309}.ev.crit{color:#b91c1c}.ev.good{color:#166534}
+.ev-sub{font-size:9px;color:#94a3b8;margin-top:2px}
+.page{max-width:1480px;margin:0 auto;padding:24px 32px 0}
+.sh{display:flex;align-items:baseline;gap:14px;padding-bottom:8px;border-bottom:2px solid #001f3f;margin:28px 0 16px}
+.sh h2{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.12em;color:#001f3f}
+.sh-meta{font-size:10px;color:#94a3b8;font-family:'DM Mono',monospace}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#e2e8f0;border:1px solid #e2e8f0}
+.kpi{background:#fff;padding:18px 20px 14px;position:relative}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi.good::before{background:#166534}.kpi.warn::before{background:#b45309}.kpi.crit::before{background:#b91c1c}
+.kpi-area{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#94a3b8;font-weight:500;margin-bottom:8px}
+.kpi-num{font-family:'DM Mono',monospace;font-size:34px;font-weight:400;line-height:1;margin-bottom:3px}
+.kpi-pct{font-size:16px;color:#94a3b8}
+.kpi.good .kpi-num{color:#166534}.kpi.warn .kpi-num{color:#b45309}.kpi.crit .kpi-num{color:#b91c1c}
+.kpi-v{display:inline-block;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;margin-bottom:8px}
+.kpi.good .kpi-v{background:#dcfce7;color:#166534}.kpi.warn .kpi-v{background:#fef3c7;color:#b45309}.kpi.crit .kpi-v{background:#fee2e2;color:#b91c1c}
+.kpi-desc{font-size:10px;color:#64748b;line-height:1.4;margin-bottom:10px}
+.kpi-trk{height:3px;background:#f1f5f9;margin-bottom:2px;position:relative}
+.kpi-fill{height:100%;position:absolute;left:0;top:0}
+.kpi.good .kpi-fill{background:#166534}.kpi.warn .kpi-fill{background:#b45309}.kpi.crit .kpi-fill{background:#b91c1c}
+.kpi-meta{display:flex;gap:16px;border-top:1px solid #f1f5f9;padding-top:8px;margin-top:4px}
+.kpi-ml{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8}
+.kpi-mv{font-size:11px;font-family:'DM Mono',monospace;color:#475569;margin-top:1px}
+.insight{background:#eff6ff;border-left:3px solid #0077cc;padding:10px 16px;font-size:12px;color:#1e3a5f;line-height:1.6;margin-bottom:0}
+.chart-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.panel{background:#fff;border:1px solid #e2e8f0;padding:18px 20px 14px}
+.panel.full{grid-column:1/-1}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.pt{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:#0a1628}
+.ps{font-size:10px;color:#94a3b8;margin-top:2px;line-height:1.3}
+.ptag{font-size:9px;font-family:'DM Mono',monospace;color:#94a3b8;border:1px solid #e2e8f0;padding:2px 7px;white-space:nowrap;flex-shrink:0}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.leg-i{display:flex;align-items:center;gap:5px;font-size:10px;color:#475569}
+.leg-sq{width:16px;height:3px;border-radius:1px;flex-shrink:0}
+.dtable{background:#fff;border:1px solid #e2e8f0;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead tr{border-bottom:2px solid #001f3f}
+thead th{padding:8px 10px;text-align:right;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:#64748b;white-space:nowrap;background:#fff}
+thead th:first-child,thead th:nth-child(2){text-align:left}
+tbody tr{border-bottom:1px solid #f1f5f9}
+tbody tr:hover{background:#f8fafc}
+tbody td{padding:7px 10px;text-align:right;font-family:'DM Mono',monospace;font-size:11px;color:#475569;white-space:nowrap}
+tbody td:first-child{text-align:left;color:#0a1628;font-family:'DM Sans',sans-serif}
+tbody td:nth-child(8){text-align:left;font-family:'DM Sans',sans-serif;color:#64748b}
+.tg{color:#166534;font-weight:500}.tw{color:#b45309;font-weight:500}.tc{color:#b91c1c;font-weight:700}
+.foot{margin-top:32px;padding:14px 32px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;font-family:'DM Mono',monospace;background:#fff}
+@media(max-width:900px){.kpi-grid,.chart-row{grid-template-columns:1fr}.panel.full{grid-column:1}}
+</style>
+</head>
+<body>
+
+<div class="mast">
+  <div>
+    <div class="mast-title">Boiler Cleanliness Monitoring System</div>
+    <div class="mast-sub">PLTU Pelabuhan Ratu &nbsp;·&nbsp; PT PLN Indonesia Power UBP Jawa Barat 2 &nbsp;·&nbsp; Baseline Post-Overhaul Agu 2025</div>
+  </div>
+  <div class="mast-r">
+    <div class="stamp">ASME PTC 4</div>
+    <div class="stamp live">Update: 2026-04-30</div>
+  </div>
+</div>
+
+<div class="exec">
+  <div class="ei"><div class="el">Periode Overhaul</div><div class="ev" style="font-size:12px">12 Jul – 9 Agu 2025</div></div>
+  <div class="ei"><div class="el">Baseline Window</div><div class="ev" style="font-size:12px">10 Aug – 23 Aug 2025</div><div class="ev-sub">14h · OLS load-normalized</div></div>
+  <div class="ei"><div class="el">Load Avg 7h</div><div class="ev">229.8 <span style="font-size:11px;color:#94a3b8">MW</span></div></div>
+  <div class="ei"><div class="el">Warning 30h</div><div class="ev ">0 <span style="font-size:11px;color:#94a3b8">hari</span></div></div>
+  <div class="ei"><div class="el">Critical 30h</div><div class="ev ">0 <span style="font-size:11px;color:#94a3b8">hari</span></div></div>
+  <div class="ei"><div class="el">SB Aktif 30h</div><div class="ev">202 <span style="font-size:11px;color:#94a3b8">jam</span></div></div>
+  <div class="ei"><div class="el">Threshold Warning</div><div class="ev warn">&lt;97.0%</div></div>
+  <div class="ei"><div class="el">Threshold Critical</div><div class="ev crit">&lt;94.0%</div></div>
+</div>
+
+<div class="page">
+
+<div class="sh"><h2>Status Kebersihan per Area</h2><div class="sh-meta">Per 2026-04-30 &nbsp;·&nbsp; CI load-normalized vs baseline post-OH</div></div>
+<div class="kpi-grid" id="kpiGrid"></div>
+<br>
+<div class="insight" id="insightBox"></div>
+
+<div class="sh"><h2>Tren Cleanliness Index</h2><div class="sh-meta">90 hari terakhir</div></div>
+<div class="chart-row">
+  <div class="panel">
+    <div class="ph"><div><div class="pt">CI per area (%)</div><div class="ps">OLS load-normalized vs baseline post-overhaul</div></div><div class="ptag">90 hari</div></div>
+    <div style="position:relative;height:220px"><canvas id="ciChart" role="img" aria-label="CI per area 90 hari">CI chart</canvas></div>
+    <div class="leg" id="ciLeg"></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><div><div class="pt">CI Terendah per hari</div><div class="ps">Worst-case sebagai indikator tunggal kebersihan boiler</div></div><div class="ptag">90 hari</div></div>
+    <div style="position:relative;height:220px"><canvas id="worstChart" role="img" aria-label="CI terendah harian">Worst CI</canvas></div>
+  </div>
+  <div class="panel full">
+    <div class="ph"><div><div class="pt">Gross Load & Aktivitas Sootblower</div><div class="ps">MW (kiri) &nbsp;·&nbsp; Jam SB aktif/hari — PCV &gt; 1.8 MPa (kanan)</div></div><div class="ptag">90 hari</div></div>
+    <div style="position:relative;height:150px"><canvas id="loadChart" role="img" aria-label="Load dan sootblower">Load SB</canvas></div>
+  </div>
+</div>
+
+<div class="sh"><h2>Data Harian — 14 Hari Terakhir</h2><div class="sh-meta">Terbaru di atas &nbsp;·&nbsp; Warna = status CI area</div></div>
+<div class="dtable">
+<table>
+  <thead><tr>
+    <th>Tanggal</th><th>Load MW</th><th>SB jam</th>
+    <th>SH Div</th><th>SH Finish</th><th>Low Tmp SH</th><th>SH Platen</th><th>AH A</th><th>AH B</th>
+    <th>CI Min</th><th>Area Terkotor</th>
+  </tr></thead>
+  <tbody id="tBody"></tbody>
+</table>
+</div>
+
+</div>
+
+<div class="foot">
+  <span>PLTU Pelabuhan Ratu &nbsp;·&nbsp; PT PLN Indonesia Power UBP Jawa Barat 2</span>
+  <span>Metodologi: ASME PTC 4 &nbsp;·&nbsp; EPRI Heat Rate Improvement Reference Manual &nbsp;·&nbsp; OLS Load Normalization</span>
+</div>
+
+<script>
+const CARDS=[{"id": "SH_DIV", "name": "SH Divisional Panel", "desc": "Superheater Divisional Panel \u2013 Wall Temperature", "icon": "\ud83d\udd25", "ci": 99.4, "val": 422.8, "bl": 420.3, "status": "BERSIH", "cls": "good"}, {"id": "SH_FINISH", "name": "SH Finishing", "desc": "Superheater Finishing \u2013 Wall Temperature", "icon": "\ud83d\udd25", "ci": 99.7, "val": 442.9, "bl": 441.7, "status": "BERSIH", "cls": "good"}, {"id": "SH_LOWT", "name": "Low Temp SH", "desc": "Low Temperature Superheater \u2013 Wall Temperature", "icon": "\ud83c\udf21\ufe0f", "ci": 99.6, "val": 463.3, "bl": 461.5, "status": "BERSIH", "cls": "good"}, {"id": "SH_PLATEN", "name": "SH Platen", "desc": "Superheater Platen \u2013 Wall Temperature", "icon": "\ud83d\udd25", "ci": 100.0, "val": 498.8, "bl": 498.7, "status": "BERSIH", "cls": "good"}, {"id": "AH_A", "name": "Air Heater A", "desc": "Air Heater A \u2013 Flue Gas Temperature Drop (\u0394T)", "icon": "\ud83d\udca8", "ci": 100.5, "val": 257.6, "bl": 256.5, "status": "BERSIH", "cls": "good"}, {"id": "AH_B", "name": "Air Heater B", "desc": "Air Heater B \u2013 Flue Gas Temperature Drop (\u0394T)", "icon": "\ud83d\udca8", "ci": 98.3, "val": 263.8, "bl": 268.3, "status": "BERSIH", "cls": "good"}];
+const CI_DATA={"SH Divisional Panel": [99.71, 99.51, 99.59, 99.51, 99.66, 99.71, 99.74, 99.74, 99.79, 99.65, 99.85, 99.78, 99.68, 99.77, 99.76, 99.73, 99.89, 99.69, 99.74, 99.76, 99.73, 99.85, 99.7, 99.69, 99.88, 99.66, 99.75, 99.76, 99.68, 99.75, 99.61, 99.49, 99.72, 99.57, 99.62, 99.57, 99.71, 99.7, 99.8, 99.83, 99.77, 99.81, 99.61, 99.69, 99.76, 99.72, 99.62, 99.79, 99.82, 99.75, 99.65, 99.74, 99.66, 99.61, 99.58, 99.74, 99.57, 99.71, 99.61, 99.65, 99.56, 99.52, 99.44, 99.55, 99.67, 99.57, 99.77, 99.57, 99.51, 99.89, 99.65, 99.63, 99.66, 99.73, 99.67, 99.64, 99.76, 99.73, 99.7, 99.78, 99.59, 99.56, 99.67, 99.75, 99.72, 99.59, 99.51, 99.54, 99.78, 99.41], "SH Finishing": [99.83, 99.66, 99.77, 99.89, 99.87, 99.75, 99.78, 99.58, 99.66, 99.74, 99.81, 99.76, 99.81, 99.53, 99.77, 99.69, 99.74, 99.64, 99.6, 99.59, 99.7, 99.77, 99.7, 99.68, 99.63, 99.8, 99.78, 99.71, 99.92, 99.74, 99.84, 99.76, 99.7, 99.79, 99.72, 99.88, 99.79, 99.46, 99.67, 99.73, 99.62, 99.63, 99.64, 99.76, 99.59, 99.57, 99.68, 99.52, 99.46, 99.55, 99.78, 99.65, 99.67, 99.65, 99.52, 99.66, 99.57, 99.8, 99.8, 99.84, 99.74, 99.73, 99.62, 99.73, 99.68, 99.76, 99.79, 99.66, 99.62, 99.51, 99.65, 99.66, 99.61, 99.7, 99.46, 99.61, 99.52, 99.58, 99.58, 99.56, 99.68, 99.45, 99.64, 99.49, 99.52, 99.64, 99.85, 99.56, 99.71, 99.74], "Low Temp SH": [99.85, 99.86, 99.74, 99.55, 99.38, 100.01, 99.76, 99.89, 99.85, 99.69, 99.84, 99.89, 99.9, 100.01, 99.86, 99.76, 99.81, 99.83, 99.9, 99.86, 99.86, 99.68, 99.82, 99.86, 99.93, 100.02, 99.4, 99.52, 99.78, 99.56, 99.9, 99.78, 99.7, 99.48, 99.4, 100.05, 100.04, 99.92, 99.76, 99.67, 99.72, 99.91, 99.73, 99.78, 99.83, 99.81, 99.73, 99.81, 99.81, 99.72, 99.93, 99.72, 99.69, 99.74, 99.83, 99.86, 100.08, 99.54, 99.5, 99.67, 99.92, 99.85, 99.61, 99.71, 99.56, 100.19, 99.97, 99.86, 99.71, 99.66, 99.62, 99.75, 99.81, 99.78, 99.86, 99.77, 99.7, 99.66, 99.7, 99.8, 99.85, 99.61, 99.54, 99.62, 99.81, 99.72, 99.87, 99.5, 99.48, 99.62], "SH Platen": [99.68, 99.77, 99.72, 99.77, 99.71, 99.57, 99.71, 99.78, 99.66, 99.71, 99.77, 99.63, 99.82, 99.8, 99.78, 99.7, 99.71, 99.74, 99.74, 99.79, 99.79, 99.67, 99.72, 99.71, 99.77, 99.66, 99.62, 99.57, 99.5, 99.61, 99.56, 99.59, 99.59, 99.68, 99.77, 99.67, 99.71, 99.68, 99.77, 99.68, 99.62, 99.64, 99.7, 99.8, 99.76, 99.77, 99.7, 99.68, 99.73, 99.67, 99.62, 99.75, 99.83, 99.79, 99.69, 99.57, 99.67, 99.71, 99.52, 99.66, 99.57, 99.53, 99.66, 99.62, 99.67, 99.68, 99.56, 99.54, 99.72, 99.53, 99.79, 99.81, 99.7, 99.57, 99.68, 99.62, 99.62, 99.6, 99.62, 99.52, 99.58, 99.42, 99.79, 99.71, 99.57, 99.7, 99.45, 99.65, 99.47, 99.99], "Air Heater A": [99.93, 99.79, 100.04, 100.52, 100.57, 98.95, 98.92, 99.56, 99.54, 99.69, 99.12, 99.69, 99.49, 99.42, 99.76, 99.33, 99.58, 99.9, 99.24, 99.29, 99.27, 100.05, 100.39, 99.14, 99.36, 99.26, 101.18, 100.13, 99.99, 99.77, 99.67, 99.6, 100.35, 100.48, 101.08, 98.71, 98.97, 99.69, 99.17, 100.17, 100.11, 99.18, 99.48, 99.04, 99.03, 99.16, 99.64, 99.42, 98.59, 99.31, 98.82, 99.72, 99.56, 99.6, 98.76, 99.03, 98.5, 100.2, 100.24, 99.72, 99.31, 99.41, 100.21, 99.95, 100.16, 98.53, 99.19, 98.98, 99.2, 99.6, 100.36, 98.95, 99.13, 99.7, 99.62, 99.03, 99.37, 99.4, 99.25, 99.6, 98.72, 99.98, 99.51, 99.71, 99.41, 99.09, 98.79, 100.65, 100.23, 100.45], "Air Heater B": [99.08, 99.33, 99.12, 99.52, 99.83, 99.05, 98.87, 99.82, 99.44, 100.33, 99.09, 99.26, 99.46, 99.78, 99.98, 99.72, 99.57, 100.01, 99.42, 99.75, 99.19, 99.85, 100.24, 100.09, 99.33, 99.34, 99.56, 99.3, 99.16, 99.37, 98.57, 99.21, 99.31, 99.68, 100.15, 98.67, 99.1, 99.44, 99.53, 99.62, 100.16, 99.53, 99.35, 99.43, 99.49, 99.63, 99.79, 99.96, 99.38, 99.33, 99.55, 99.57, 99.81, 99.56, 99.11, 99.31, 98.96, 99.82, 99.26, 99.01, 98.57, 98.18, 99.2, 99.01, 99.27, 98.66, 99.0, 99.14, 100.11, 99.26, 99.67, 99.09, 99.21, 99.31, 99.79, 99.91, 99.59, 99.7, 99.35, 99.16, 99.63, 99.51, 100.01, 99.19, 99.51, 99.2, 99.01, 99.6, 99.27, 98.32]};
+const WORST=[99.08, 99.33, 99.12, 99.51, 99.38, 98.95, 98.87, 99.56, 99.44, 99.65, 99.09, 99.26, 99.46, 99.42, 99.76, 99.33, 99.57, 99.64, 99.24, 99.29, 99.19, 99.67, 99.7, 99.14, 99.33, 99.26, 99.4, 99.3, 99.16, 99.37, 98.57, 99.21, 99.31, 99.48, 99.4, 98.67, 98.97, 99.44, 99.17, 99.62, 99.62, 99.18, 99.35, 99.04, 99.03, 99.16, 99.62, 99.42, 98.59, 99.31, 98.82, 99.57, 99.56, 99.56, 98.76, 99.03, 98.5, 99.54, 99.26, 99.01, 98.57, 98.18, 99.2, 99.01, 99.27, 98.53, 99.0, 98.98, 99.2, 99.26, 99.62, 98.95, 99.13, 99.31, 99.46, 99.03, 99.37, 99.4, 99.25, 99.16, 98.72, 99.42, 99.51, 99.19, 99.41, 99.09, 98.79, 99.5, 99.27, 98.32];
+const LOAD=[202.3, 209.6, 212.9, 218.4, 223.9, 229.3, 235.9, 242.9, 243.6, 248.0, 250.6, 254.2, 255.4, 258.7, 257.9, 259.7, 259.7, 262.2, 256.6, 255.0, 252.2, 247.1, 248.2, 239.5, 234.9, 230.4, 224.8, 215.1, 213.4, 211.4, 201.5, 203.9, 211.2, 217.3, 224.8, 227.5, 233.3, 239.6, 243.1, 248.3, 249.9, 255.3, 254.2, 256.5, 256.7, 259.3, 259.6, 263.2, 255.4, 256.6, 253.6, 248.3, 242.1, 246.5, 236.6, 232.5, 226.4, 220.9, 217.1, 205.1, 201.8, 201.4, 211.2, 214.6, 219.3, 225.6, 232.2, 234.3, 242.5, 244.0, 249.7, 251.9, 257.7, 258.8, 259.9, 258.1, 258.5, 260.6, 259.2, 255.0, 253.8, 247.7, 249.5, 243.0, 243.3, 235.7, 231.4, 224.2, 219.1, 212.2];
+const SB=[5, 9, 4, 5, 8, 6, 9, 10, 7, 3, 6, 12, 9, 8, 5, 7, 3, 5, 10, 7, 8, 6, 7, 6, 10, 4, 9, 7, 11, 7, 6, 11, 8, 6, 4, 7, 7, 4, 13, 6, 7, 8, 4, 4, 12, 8, 3, 5, 7, 11, 5, 9, 5, 6, 8, 5, 6, 5, 10, 7, 6, 4, 7, 8, 5, 9, 12, 5, 6, 7, 10, 9, 9, 7, 5, 8, 7, 4, 4, 8, 9, 7, 3, 9, 6, 7, 4, 11, 5, 1];
+const DATES=["31/01", "01/02", "02/02", "03/02", "04/02", "05/02", "06/02", "07/02", "08/02", "09/02", "10/02", "11/02", "12/02", "13/02", "14/02", "15/02", "16/02", "17/02", "18/02", "19/02", "20/02", "21/02", "22/02", "23/02", "24/02", "25/02", "26/02", "27/02", "28/02", "01/03", "02/03", "03/03", "04/03", "05/03", "06/03", "07/03", "08/03", "09/03", "10/03", "11/03", "12/03", "13/03", "14/03", "15/03", "16/03", "17/03", "18/03", "19/03", "20/03", "21/03", "22/03", "23/03", "24/03", "25/03", "26/03", "27/03", "28/03", "29/03", "30/03", "31/03", "01/04", "02/04", "03/04", "04/04", "05/04", "06/04", "07/04", "08/04", "09/04", "10/04", "11/04", "12/04", "13/04", "14/04", "15/04", "16/04", "17/04", "18/04", "19/04", "20/04", "21/04", "22/04", "23/04", "24/04", "25/04", "26/04", "27/04", "28/04", "29/04", "30/04"];
+const TBL=[{"date": "2026-04-30", "load": 212.2, "sb": 1, "ci_min": 98.3, "area": "Air Heater B", "SH_DIV": 99.4, "SH_FINISH": 99.7, "SH_LOWT": 99.6, "SH_PLATEN": 100.0, "AH_A": 100.5, "AH_B": 98.3}, {"date": "2026-04-29", "load": 219.1, "sb": 5, "ci_min": 99.3, "area": "Air Heater B", "SH_DIV": 99.8, "SH_FINISH": 99.7, "SH_LOWT": 99.5, "SH_PLATEN": 99.5, "AH_A": 100.2, "AH_B": 99.3}, {"date": "2026-04-28", "load": 224.2, "sb": 11, "ci_min": 99.5, "area": "Low Temp SH", "SH_DIV": 99.5, "SH_FINISH": 99.6, "SH_LOWT": 99.5, "SH_PLATEN": 99.7, "AH_A": 100.7, "AH_B": 99.6}, {"date": "2026-04-27", "load": 231.4, "sb": 4, "ci_min": 98.8, "area": "Air Heater A", "SH_DIV": 99.5, "SH_FINISH": 99.8, "SH_LOWT": 99.9, "SH_PLATEN": 99.5, "AH_A": 98.8, "AH_B": 99.0}, {"date": "2026-04-26", "load": 235.7, "sb": 7, "ci_min": 99.1, "area": "Air Heater A", "SH_DIV": 99.6, "SH_FINISH": 99.6, "SH_LOWT": 99.7, "SH_PLATEN": 99.7, "AH_A": 99.1, "AH_B": 99.2}, {"date": "2026-04-25", "load": 243.3, "sb": 6, "ci_min": 99.4, "area": "Air Heater A", "SH_DIV": 99.7, "SH_FINISH": 99.5, "SH_LOWT": 99.8, "SH_PLATEN": 99.6, "AH_A": 99.4, "AH_B": 99.5}, {"date": "2026-04-24", "load": 243.0, "sb": 9, "ci_min": 99.2, "area": "Air Heater B", "SH_DIV": 99.8, "SH_FINISH": 99.5, "SH_LOWT": 99.6, "SH_PLATEN": 99.7, "AH_A": 99.7, "AH_B": 99.2}, {"date": "2026-04-23", "load": 249.5, "sb": 3, "ci_min": 99.5, "area": "Air Heater A", "SH_DIV": 99.7, "SH_FINISH": 99.6, "SH_LOWT": 99.5, "SH_PLATEN": 99.8, "AH_A": 99.5, "AH_B": 100.0}, {"date": "2026-04-22", "load": 247.7, "sb": 7, "ci_min": 99.4, "area": "SH Platen", "SH_DIV": 99.6, "SH_FINISH": 99.5, "SH_LOWT": 99.6, "SH_PLATEN": 99.4, "AH_A": 100.0, "AH_B": 99.5}, {"date": "2026-04-21", "load": 253.8, "sb": 9, "ci_min": 98.7, "area": "Air Heater A", "SH_DIV": 99.6, "SH_FINISH": 99.7, "SH_LOWT": 99.8, "SH_PLATEN": 99.6, "AH_A": 98.7, "AH_B": 99.6}, {"date": "2026-04-20", "load": 255.0, "sb": 8, "ci_min": 99.2, "area": "Air Heater B", "SH_DIV": 99.8, "SH_FINISH": 99.6, "SH_LOWT": 99.8, "SH_PLATEN": 99.5, "AH_A": 99.6, "AH_B": 99.2}, {"date": "2026-04-19", "load": 259.2, "sb": 4, "ci_min": 99.2, "area": "Air Heater A", "SH_DIV": 99.7, "SH_FINISH": 99.6, "SH_LOWT": 99.7, "SH_PLATEN": 99.6, "AH_A": 99.2, "AH_B": 99.3}, {"date": "2026-04-18", "load": 260.6, "sb": 4, "ci_min": 99.4, "area": "Air Heater A", "SH_DIV": 99.7, "SH_FINISH": 99.6, "SH_LOWT": 99.7, "SH_PLATEN": 99.6, "AH_A": 99.4, "AH_B": 99.7}, {"date": "2026-04-17", "load": 258.5, "sb": 7, "ci_min": 99.4, "area": "Air Heater A", "SH_DIV": 99.8, "SH_FINISH": 99.5, "SH_LOWT": 99.7, "SH_PLATEN": 99.6, "AH_A": 99.4, "AH_B": 99.6}];
+const IDS=["SH_DIV", "SH_FINISH", "SH_LOWT", "SH_PLATEN", "AH_A", "AH_B"];
+const COLORS=["#001f3f", "#0077cc", "#2196a8", "#166534", "#b45309", "#7c3aed"];
+const CI_WARN=97.0,CI_CRIT=94.0;
+
+function cls(v){return v>=CI_WARN?'tg':v>=CI_CRIT?'tw':'tc'}
+
+const ttCfg={backgroundColor:'#fff',borderColor:'#e2e8f0',borderWidth:1,titleColor:'#001f3f',bodyColor:'#475569',titleFont:{size:10,weight:'500',family:"'DM Sans',sans-serif"},bodyFont:{size:10,family:"'DM Mono',monospace"},padding:10};
+const tickCfg={color:'#94a3b8',font:{size:9,family:"'DM Mono',monospace"}};
+const gridCfg={color:'rgba(0,0,0,.05)'};
+
+// KPI Cards
+const grid=document.getElementById('kpiGrid');
+CARDS.forEach(c=>{
+  const bar=Math.min(Math.max(c.ci,0),100);
+  const delta=(c.ci-100).toFixed(1);
+  grid.innerHTML+=`<div class="kpi ${c.cls}">
+    <div class="kpi-area">${c.name}</div>
+    <div class="kpi-num">${c.ci.toFixed(1)}<span class="kpi-pct"> %</span></div>
+    <div class="kpi-v">${c.status}</div>
+    <div class="kpi-desc">${c.desc}</div>
+    <div class="kpi-trk"><div class="kpi-fill" style="width:${bar}%"></div></div>
+    <div class="kpi-meta">
+      <div><div class="kpi-ml">Aktual</div><div class="kpi-mv">${c.val} °C</div></div>
+      <div><div class="kpi-ml">Baseline</div><div class="kpi-mv">${c.bl} °C</div></div>
+      <div><div class="kpi-ml">Δ vs BL</div><div class="kpi-mv">${delta}%</div></div>
+    </div>
+  </div>`;
+});
+
+// Insight
+const ins=document.getElementById('insightBox');
+const critA=CARDS.filter(c=>c.cls==='crit').map(c=>c.name);
+const warnA=CARDS.filter(c=>c.cls==='warn').map(c=>c.name);
+if(critA.length) ins.innerHTML=`<strong>Tindakan diperlukan:</strong> ${critA.join(', ')} di bawah threshold critical (${CI_CRIT}%). Rekomendasikan sootblowing segera.`;
+else if(warnA.length) ins.innerHTML=`<strong>Perhatian:</strong> ${warnA.join(', ')} mendekati threshold critical. Pertimbangkan sootblowing preventif.`;
+else ins.innerHTML=`<strong>Semua area dalam kondisi bersih.</strong> CI seluruh area di atas threshold warning (${CI_WARN}%). Lanjutkan pemantauan rutin.`;
+
+// CI Chart
+const areas=Object.keys(CI_DATA);
+const ciDS=areas.map((n,i)=>({label:n,data:CI_DATA[n],borderColor:COLORS[i],backgroundColor:'transparent',borderWidth:1.5,tension:.3,pointRadius:0,pointHoverRadius:3}));
+new Chart(document.getElementById('ciChart'),{type:'line',data:{labels:DATES,datasets:ciDS},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:ttCfg},scales:{x:{ticks:{...tickCfg,maxTicksLimit:10},grid:gridCfg},y:{min:97,max:101,ticks:{...tickCfg,callback:v=>v+'%'},grid:gridCfg}}}});
+const leg=document.getElementById('ciLeg');
+areas.forEach((n,i)=>{leg.innerHTML+=`<span class="leg-i"><span class="leg-sq" style="background:${COLORS[i]}"></span>${n}</span>`});
+
+// Worst CI Chart
+new Chart(document.getElementById('worstChart'),{type:'line',data:{labels:DATES,datasets:[
+  {label:'CI Terendah',data:WORST,borderColor:'#001f3f',backgroundColor:'rgba(0,31,63,.06)',borderWidth:2,tension:.3,pointRadius:0,fill:true},
+  {label:`Warning ${CI_WARN}%`,data:Array(DATES.length).fill(CI_WARN),borderColor:'#b45309',borderDash:[4,3],borderWidth:1,pointRadius:0},
+  {label:`Critical ${CI_CRIT}%`,data:Array(DATES.length).fill(CI_CRIT),borderColor:'#b91c1c',borderDash:[4,3],borderWidth:1,pointRadius:0}
+]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:ttCfg},scales:{x:{ticks:{...tickCfg,maxTicksLimit:8},grid:gridCfg},y:{min:97,max:101,ticks:{...tickCfg,callback:v=>v+'%'},grid:gridCfg}}}});
+
+// Load+SB Chart
+new Chart(document.getElementById('loadChart'),{type:'bar',data:{labels:DATES,datasets:[
+  {type:'line',label:'Load MW',data:LOAD,borderColor:'#001f3f',backgroundColor:'transparent',borderWidth:1.5,tension:.3,pointRadius:0,yAxisID:'yL'},
+  {type:'bar',label:'SB jam',data:SB,backgroundColor:'rgba(0,119,204,.18)',borderColor:'rgba(0,119,204,.4)',borderWidth:1,yAxisID:'yS'}
+]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:ttCfg},scales:{x:{ticks:{...tickCfg,maxTicksLimit:15},grid:{display:false}},yL:{position:'left',ticks:{...tickCfg,callback:v=>v+' MW'},grid:gridCfg},yS:{position:'right',ticks:{...tickCfg,callback:v=>v+'h'},grid:{display:false}}}}});
+
+// Table
+const tb=document.getElementById('tBody');
+TBL.forEach(r=>{
+  const mc=cls(r.ci_min);
+  let h=`<td>${r.date}</td><td>${r.load}</td><td>${r.sb}</td>`;
+  IDS.forEach(id=>{const v=r[id];h+=v!=null?`<td class="${cls(v)}">${v.toFixed(1)}</td>`:`<td>–</td>`});
+  h+=`<td class="${mc}"><strong>${r.ci_min.toFixed(1)}</strong></td><td>${r.area}</td>`;
+  tb.innerHTML+=`<tr>${h}</tr>`;
+});
+</script>
+</body>
+</html>
